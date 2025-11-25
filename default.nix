@@ -8,23 +8,25 @@ let
 in
 cross.stdenv.mkDerivation rec {
   pname = "soulfu";
-  version = "r2";
+  version = "a9b0086";
 
   src = cross.fetchFromGitHub {
     owner = "szymor";
     repo = "soulfu";
-    rev = "r2";
+    rev = version;
     # placeholder: run `nix-prefetch-git https://github.com/szymor/soulfu.git r2`
     # and replace this value with the real sha256.
-    sha256 = "0000000000000000000000000000000000000000000000000000";
+    sha256 = "sha256-ksC3KOgpbYG4Wa3XYFSQRLmkDFvfIb7tyugWt7PBmus=";
+    fetchSubmodules = true;
   };
 
+  nativeBuildInputs = with cross; [ pkg-config ];
+
   # Build-time inputs: pick the 32-bit/multilib variants from `cross`.
-  buildInputs = with cross; [ sdl2 sdl2_net libogg libjpeg_turbo libvorbis mesa ];
+  buildInputs = with cross; [ SDL2 SDL2_net libogg libjpeg_turbo libvorbis mesa libGL];
 
   # Makefile already uses -m32, but set CFLAGS/LDFLAGS to be explicit for the build environment.
-  NIX_CFLAGS_COMPILE = "-m32 -march=i686 -O2 -pipe";
-  NIX_LDFLAGS = "-m32";
+  NIX_CFLAGS_COMPILE = "-m32 -march=i686 -O2 -pipe -I${cross.SDL2.dev}/include/SDL2";
 
   # Use the repository's Makefile: `make` builds the binary.
   buildPhase = ''
