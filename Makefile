@@ -4,10 +4,10 @@ TARGET = soulfu
 SRC = source/soulfu.c
 DEP = $(wildcard source/*.c source/*.h)
 LDLIBS = -lm $(shell $(PKG) --libs sdl2 SDL2_net ogg libjpeg vorbis gl)
-FLAGS = -m32
+FLAGS = -m32 $(shell $(PKG) --cflags sdl2)
 
 debug: all
-debug: FLAGS += -g -DDEVTOOL
+debug: FLAGS += -g -O0 -DDEVTOOL
 .PHONY: debug
 
 release: all
