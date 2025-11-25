@@ -137,6 +137,37 @@ float sdf_read_float(unsigned char* location)
     return *((float*) &value);
 }
 
+uint64_t sdf_read_unsigned_long_long(unsigned char* location)
+{
+    // <ZZ> This function reads an unsigned long long at the given memory location, assuming that
+    //      the memory is stored in big endian format.  The function returns the value it
+    //      read.
+    uint64_t value;
+    value  = *location;     value = value<<8;
+    value |= *(location+1); value = value<<8;
+    value |= *(location+2); value = value<<8;
+    value |= *(location+3); value = value<<8;
+    value |= *(location+4); value = value<<8;
+    value |= *(location+5); value = value<<8;
+    value |= *(location+6); value = value<<8;
+    value |= *(location+7);
+    return value;
+}
+
+uint64_t sdf_write_unsigned_long_long(unsigned char* location, uint64_t value)
+{
+    // <ZZ> This function writes an unsigned long long to the given memory location, assuming that
+    //      the memory is stored in big endian format.
+    *(location+7) = (unsigned char) (value & 255);  value = value>>8;
+    *(location+6) = (unsigned char) (value & 255);  value = value>>8;
+    *(location+5) = (unsigned char) (value & 255);  value = value>>8;
+    *(location+4) = (unsigned char) (value & 255);  value = value>>8;
+    *(location+3) = (unsigned char) (value & 255);  value = value>>8;
+    *(location+2) = (unsigned char) (value & 255);  value = value>>8;
+    *(location+1) = (unsigned char) (value & 255);  value = value>>8;
+    *(location)   = (unsigned char) (value & 255);
+}
+
 //-----------------------------------------------------------------------------------------------
 unsigned int sdf_read_unsigned_int(unsigned char* location)
 {
@@ -446,7 +477,7 @@ signed char sdf_load(const char *datafile)
 
 
                   // Replace the 4 byte location offset with an actual address
-                  sdf_write_unsigned_int(index, ((unsigned int) filedata));
+                  sdf_write_unsigned_long_long(index, (uint64_t)filedata);
                 }
                 else
                 {
@@ -1674,7 +1705,7 @@ signed char sdf_open(char* filename)
     if(sdf_read_file)
     {
         sdf_read_remaining = sdf_read_unsigned_int(sdf_read_file+4) & 0x00FFFFFF;
-        sdf_read_file = (unsigned char*) sdf_read_unsigned_int(sdf_read_file);
+        sdf_read_file = (unsigned char*) sdf_read_unsigned_long_long(sdf_read_file);
         return TRUE;
     }
     return FALSE;
