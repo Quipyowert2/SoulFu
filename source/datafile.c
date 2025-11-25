@@ -235,7 +235,7 @@ signed char sdf_get_filename(int num, char* filename, unsigned char* filetype)
 
     if(num < sdf_num_files)
     {
-        index = sdf_index + (num<<4);
+        index = sdf_index + (num*20);
 
         if(filename != NULL)
         {
@@ -272,12 +272,12 @@ void sdf_unload(void)
         // Go through each file in the index, and get rid of its memory
         repeat(i, sdf_num_files)
         {
-            index = sdf_index + (i<<4);
+            index = sdf_index + (i*20);
 
             flags = *(index+4);
             if((flags & 15) != SDF_FILE_IS_UNUSED)
             {
-                memory = (unsigned char*) sdf_read_unsigned_int(index);
+                memory = (unsigned char*) sdf_read_unsigned_long_long(index);
                 free(memory);
             }
         }
@@ -433,13 +433,20 @@ signed char sdf_load(const char *datafile)
                 *(index++) -= OBFUSCATEC;
               }
 
+              // Make room for int64_t position
+              for (i = num_files;i>=0;i--)
+              {
+                index = sdf_index + (i<<4);
+                memmove(sdf_index+(i*20), index, i<<4);
+              }
+
 
 
               // Read the data for each file in the index...
               sdf_is_loaded = TRUE;
               repeat(i, num_files)
               {
-                index = sdf_index + (i<<4);
+                index = sdf_index + (i*20);
 
                 // Get memory for this file data
                 datasize = sdf_read_unsigned_int(index+4) & 0x00FFFFFF;
@@ -639,7 +646,7 @@ unsigned char* sdf_find_index(char* filename)
         // Now look through the index for a matching filetype and filename
         repeat(i, sdf_num_files)
         {
-            index = sdf_index + (i<<4);
+            index = sdf_index + (i*20);
 
             // First look at filetypes
             if( (*(index+4) & 15) == newfiletype)
@@ -678,7 +685,7 @@ unsigned char* sdf_find_filetype(char* filename, char filetype)
     // Now look through the index for a matching filetype and filename
     repeat(i, sdf_num_files)
     {
-        index = sdf_index + (i<<4);
+        index = sdf_index + (i*20);
 
         // First look at filetypes
         if( ((*(index+4)) & 15) == filetype)
@@ -731,7 +738,7 @@ signed char sdf_allocate()
   {
     // Get memory for the file index, 16 bytes per entry + some extra...
     log_message("INFO:     first allocation of the sdf archive file index");
-    sdf_index = calloc((sdf_num_files << 4) + (sdf_extra_files << 4), sizeof(unsigned char));
+    sdf_index = calloc((sdf_num_files * 20) + (sdf_extra_files * 20), sizeof(unsigned char));
   };
 
   return NULL != sdf_index;
