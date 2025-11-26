@@ -748,7 +748,7 @@ int main(int argc, char *argv[])
   config = sdf_find_filetype("CONFIG", SDF_FILE_IS_DAT);
   if(config)
   {
-    config = (unsigned char*) sdf_read_unsigned_int(config);
+    config = (unsigned char*) sdf_read_unsigned_long_long(config);
     screen_size = (*(config+68)) & (MAX_SCREEN_SIZES-1);
     bit_depth = *(config+69);
     z_depth = *(config+70);
