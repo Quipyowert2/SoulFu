@@ -75,6 +75,8 @@
   #define SDF_FILE_IS_RDY   14  // Lower 4 bits...  File is a 3D model file, ready for use
 //  #define SDF_FILE_IS_TIL   15  // Lower 4 bits...  File is a 3D model file, used for tiles
 
+#define SDF_INDEX_FLAGS 8
+#define SDF_INDEX_FILENAME 12
 
 unsigned char* sdf_index;       // The datafile index after it has been loaded into memory
 char* sdf_read_file = NULL;     // A pointer to the current read position for sdf_open
@@ -274,7 +276,7 @@ void sdf_unload(void)
         {
             index = sdf_index + (i*20);
 
-            flags = *(index+8);
+            flags = index[SDF_INDEX_FILENAME];
             if((flags & 15) != SDF_FILE_IS_UNUSED)
             {
                 memory = (unsigned char*) sdf_read_unsigned_long_long(index);
@@ -450,7 +452,7 @@ signed char sdf_load(const char *datafile)
                 index = sdf_index + (i*20);
 
                 // Get memory for this file data
-                datasize = sdf_read_unsigned_int(index+8) & 0x00FFFFFF;
+                datasize = sdf_read_unsigned_int(index+SDF_INDEX_FLAGS) & 0x00FFFFFF;
                 offset = sdf_read_unsigned_int(index);
                 sdf_get_filename(i, filename, &filetype);
                 allocsize = datasize;
@@ -493,7 +495,7 @@ signed char sdf_load(const char *datafile)
                   // Don't bother to load the rest, just mark 'em as unused
                   while(i < num_files)
                   {
-                    *(index+8) = SDF_FILE_IS_UNUSED;
+                    index[SDF_INDEX_FLAGS] = SDF_FILE_IS_UNUSED;
                     i++;
                   }
                   // Now unload all of the data
@@ -650,10 +652,10 @@ unsigned char* sdf_find_index(char* filename)
             index = sdf_index + (i*20);
 
             // First look at filetypes
-            if( (*(index+8) & 15) == newfiletype)
+            if( (index[SDF_INDEX_FLAGS] & 15) == newfiletype)
             {
                 // Now check the name...
-                if( 0 == strncmp(index+12, newfilename, 8) )
+                if( 0 == strncmp(index+SDF_INDEX_FILENAME, newfilename, 8) )
                 {
                     // Looks like everything matches up, so we're done...
                     return index;
@@ -689,11 +691,11 @@ unsigned char* sdf_find_filetype(char* filename, char filetype)
         index = sdf_index + (i*20);
 
         // First look at filetypes
-        if( ((*(index+8)) & 15) == filetype)
+        if( (index[SDF_INDEX_FLAGS] & 15) == filetype)
         {
             // Now check the name...
             char strnull[16] = {0};
-            memcpy(strnull, index + 12, 8);
+            memcpy(strnull, index + SDF_INDEX_FILENAME, 8);
             if (strcmp(filename, strnull) == 0)
             {
                 return index;
@@ -725,7 +727,7 @@ signed char sdf_delete_file(char* filename)
 
 
         // Now mark the file as being unused so it doesn't sdf_save() with the other files
-        *(index+8) = SDF_FILE_IS_UNUSED;
+        index[SDF_INDEX_FLAGS] = SDF_FILE_IS_UNUSED;
         log_message("INFO:   Deleted %s from the datafile", filename);
     }
     return FALSE;
@@ -866,10 +868,10 @@ signed char sdf_add_file(char* sdf_filename, char* input_filename)
 
                         // Fill in the data
                         sdf_write_unsigned_long_long(index, (unsigned int) memory);
-                        sdf_write_unsigned_int(index+8, filesize);
-                        *(index+8) = filetype | SDF_FLAG_WAS_UPDATED;
-                        repeat(j, 8) { *(index+12+j) = 0; }
-                        memcpy(index+12, newfilename, strlen(newfilename));
+                        sdf_write_unsigned_int(index+SDF_INDEX_FLAGS, filesize);
+                        index[SDF_INDEX_FLAGS] = filetype | SDF_FLAG_WAS_UPDATED;
+                        repeat(j, 8) { index[SDF_INDEX_FILENAME+j] = 0; }
+                        memcpy(index+SDF_INDEX_FILENAME, newfilename, strlen(newfilename));
 
                         // Clear out the data
                         memset(memory, 0, allocsize);
@@ -997,7 +999,7 @@ signed char sdf_save(char* filename)
                 read = sdf_index + (i*20);
 
                 // Should this file be saved?
-                flags = *(read+8);
+                flags = read[SDF_INDEX_FLAGS];
                 if(sdf_should_save[flags & 15])
                 {
                     files_to_write++;
@@ -1022,7 +1024,7 @@ signed char sdf_save(char* filename)
                 read = sdf_index + (i*20);
 
                 // Should this file be saved?
-                flags = *(read+8);
+                flags = read[SDF_INDEX_FLAGS];
                 if(sdf_should_save[flags & 15])
                 {
                     // Write the offset
@@ -1037,7 +1039,7 @@ signed char sdf_save(char* filename)
 
 
                     // Write the size
-                    size = sdf_read_unsigned_int(read+8) & 0x00FFFFFF;
+                    size = sdf_read_unsigned_int(read+SDF_INDEX_FLAGS) & 0x00FFFFFF;
                     fprintf(openfile, "%c", ((unsigned char) ((size >> 16) & 255)) + OBFUSCATEB);
                     fprintf(openfile, "%c", ((unsigned char) ((size >> 8) & 255)) + OBFUSCATEB);
                     fprintf(openfile, "%c", ((unsigned char) (size & 255)) + OBFUSCATEB);
@@ -1045,7 +1047,7 @@ signed char sdf_save(char* filename)
 
 
                     // Write the filename
-                    repeat(j, 8) { fprintf(openfile, "%c", *(read+j+12) + OBFUSCATEC); }
+                    repeat(j, 8) { fprintf(openfile, "%c", read[j+SDF_INDEX_FILENAME] + OBFUSCATEC); }
                 }
             }
             // End of the index...
@@ -1058,12 +1060,12 @@ signed char sdf_save(char* filename)
                 read = sdf_index + (i*20);
 
                 // Should this file be saved?
-                flags = *(read+8);
+                flags = read[SDF_INDEX_FLAGS];
                 if(sdf_should_save[flags & 15])
                 {
                     // Get the size and memory location
                     offset = sdf_read_unsigned_int(read);
-                    size = sdf_read_unsigned_int(read+8) & 0x00FFFFFF;
+                    size = sdf_read_unsigned_int(read+SDF_INDEX_FLAGS) & 0x00FFFFFF;
 
                     repeat(j, size)
                     {
