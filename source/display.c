@@ -1484,12 +1484,12 @@ void display_unload_all_textures(void)
     log_message("INFO:   Removing all textures from the graphics card...");
     repeat(i, sdf_num_files)
     {
-        index = sdf_index + (i<<4);
+        index = sdf_index + (i*20);
 
-        filetype = *(index+4);
+        filetype = index[SDF_INDEX_FLAGS];
         if((filetype & 15) == SDF_FILE_IS_RGB)
         {
-            data = (unsigned char*) sdf_read_unsigned_int(index);
+            data = (unsigned char*) sdf_read_unsigned_long_long(index);
             if((*(data+1)) & TEXTURE_ON_CARD)  glDeleteTextures(1, (unsigned int*) (data+2));
         }
     }
@@ -1523,19 +1523,19 @@ signed char display_load_texture(unsigned char* index)
 
 
     // Make sure the file is the correct type...
-    if(*(index+4) != SDF_FILE_IS_RGB) return FALSE;
+    if(index[SDF_INDEX_FLAGS] != SDF_FILE_IS_RGB) return FALSE;
 
 
     // Make sure the file isn't prefixed with a '+' sign...  Means don't load onto card...
-    if(*(index+8) == '+') return FALSE;
+    if(index[SDF_INDEX_FILENAME] == '+') return FALSE;
 
 
     // Make sure the file isn't prefixed with a 'HITE'...  Means it's a special heightmap thing that doesn't get loaded onto card...
-    if((*(index+8) == 'H') && (*(index+9) == 'I') && (*(index+10) == 'T') && (*(index+11) == 'E')) return FALSE;
+    if(strncmp(index+SDF_INDEX_FILENAME, "HITE", 4) == 0) return FALSE;
 
 
     // Log what we're doing...
-    memcpy(filename, index+8, 8);
+    memcpy(filename, index+SDF_INDEX_FILENAME, 8);
     filename[8] = 0;
     #ifdef VERBOSE_COMPILE
         log_message("INFO:     Loading %s.RGB as a texture", filename);
@@ -1543,7 +1543,7 @@ signed char display_load_texture(unsigned char* index)
 
 
     // Start reading the file...
-    data = (unsigned char*) sdf_read_unsigned_int(index);
+    data = (unsigned char*) sdf_read_unsigned_long_long(index);
     size_x = sdf_read_unsigned_short(data+6);
     size_y = sdf_read_unsigned_short(data+8);
     data+=10;
@@ -1701,7 +1701,7 @@ signed char display_load_texture(unsigned char* index)
 
 
     // Now load the texture onto the graphics card...  We do have a graphics card, right?
-    data = (unsigned char*) sdf_read_unsigned_int(index);
+    data = (unsigned char*) sdf_read_unsigned_long_long(index);
     if((*(data+1)) & TEXTURE_ON_CARD)  glDeleteTextures(1, (unsigned int*) (data+2));
     switch(filename[0])
     {
@@ -2006,7 +2006,7 @@ void display_load_all_textures(void)
     log_message("INFO:   Trying to load all textures into graphics memory...");
     repeat(i, sdf_num_files)
     {
-        index = sdf_index + (i<<4);
+        index = sdf_index + (i*20);
 
         display_load_texture(index);
     }
@@ -2722,7 +2722,7 @@ unsigned int display_get_texture(char* filename)
     data = sdf_find_filetype(filename, SDF_FILE_IS_RGB);
     if(data)
     {
-        data = (unsigned char*) sdf_read_unsigned_int(data);
+        data = (unsigned char*) sdf_read_unsigned_long_long(data);
         return (*((unsigned int*) (data+2)));
     }
     return 0;
@@ -2735,7 +2735,7 @@ void display_kanji_setup(void)
     kanji_data = sdf_find_filetype("KANJI", SDF_FILE_IS_DAT);
     if(kanji_data)
     {
-        kanji_data = (unsigned char*) sdf_read_unsigned_int(kanji_data);
+        kanji_data = (unsigned char*) sdf_read_unsigned_long_long(kanji_data);
     }
 }
 

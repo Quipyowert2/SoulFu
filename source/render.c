@@ -708,7 +708,7 @@ void render_crunch_all(unsigned char mask)
             sdf_get_filename(i, filename, &filetype);
             if(filetype == SDF_FILE_IS_RDY)
             {
-                file_start = (unsigned char*) sdf_read_unsigned_int(index);
+                file_start = (unsigned char*) sdf_read_unsigned_long_long(index);
                 render_crunch_rdy(file_start);
             }
         }
@@ -1355,7 +1355,7 @@ void setup_shadow(void)
                     #ifdef VERBOSE_COMPILE
                         log_message("INFO:     Found file");
                     #endif
-                    data = (unsigned char*) sdf_read_unsigned_int(data);
+                    data = (unsigned char*) sdf_read_unsigned_long_long(data);
                     value = *((unsigned int*) (data+2));
                 }
                 shadow_texture[i] = value;
@@ -7761,7 +7761,7 @@ unsigned char render_insert_base_model(unsigned char* data, unsigned short frame
     bone_data = *((unsigned char**) (base_model_data+16));
     base_model_data = *((unsigned char**) (base_model_data));
     num_bone = *((unsigned short*) (base_model_data+6));
-    size = ((unsigned int) bone_data) - ((unsigned int) base_model_data);
+    size = (ssize_t)(bone_data - base_model_data);
     size += num_bone*9;
     num_line = *((unsigned short*) (base_model_data+size));
     size += (num_line*8)+2;
