@@ -1928,12 +1928,12 @@ signed char decode_ddd(unsigned char* index, unsigned char* filename)
         index = sdf_get_new_index();
 
         // Write the index...
-        sdf_write_unsigned_int(index, (unsigned int) newdata);
+        sdf_write_unsigned_long_long(index, (uint64_t) newdata);
 //global_rdy_file_start = newdata;
-        sdf_write_unsigned_int(index+4, newsize);
-        *(index+4) = SDF_FILE_IS_RDY | SDF_FLAG_WAS_UPDATED;
-        repeat(j, 8) { *(index+8+j) = 0; }
-        memcpy(index+8, filename, strlen(filename));
+        sdf_write_unsigned_int(index+SDF_INDEX_FLAGS, newsize);
+        *(index+SDF_INDEX_FLAGS) = SDF_FILE_IS_RDY | SDF_FLAG_WAS_UPDATED;
+        repeat(j, 8) { index[j+SDF_INDEX_FILENAME] = 0; }
+        memcpy(index+SDF_INDEX_FILENAME, filename, strlen(filename));
     }
     else
     {
