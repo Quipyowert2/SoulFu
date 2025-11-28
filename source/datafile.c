@@ -867,7 +867,7 @@ signed char sdf_add_file(char* sdf_filename, char* input_filename)
                         index = sdf_get_new_index();
 
                         // Fill in the data
-                        sdf_write_unsigned_long_long(index, (unsigned int) memory);
+                        sdf_write_unsigned_long_long(index, (uint64_t) memory);
                         sdf_write_unsigned_int(index+SDF_INDEX_FLAGS, filesize);
                         index[SDF_INDEX_FLAGS] = filetype | SDF_FLAG_WAS_UPDATED;
                         repeat(j, 8) { index[SDF_INDEX_FILENAME+j] = 0; }
@@ -1714,7 +1714,7 @@ signed char sdf_open(char* filename)
     sdf_read_file = sdf_find_index(filename);
     if(sdf_read_file)
     {
-        sdf_read_remaining = sdf_read_unsigned_int(sdf_read_file+4) & 0x00FFFFFF;
+        sdf_read_remaining = sdf_read_unsigned_int(sdf_read_file+SDF_INDEX_FLAGS) & 0x00FFFFFF;
         sdf_read_file = (unsigned char*) sdf_read_unsigned_long_long(sdf_read_file);
         return TRUE;
     }
