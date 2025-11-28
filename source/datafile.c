@@ -1631,7 +1631,7 @@ void sdf_decode(unsigned char mask, unsigned char draw_loadin)
     log_message("INFO:   Decompressing SDF subfiles (%d of 'em)...", sdf_num_files);
     repeat(i, sdf_num_files)
     {
-        index = sdf_index + (i<<4);
+        index = sdf_index + (i*20);
 
         // Draw the loading screen...
         if(draw_loadin && ((i & 63)==63))
@@ -1642,7 +1642,7 @@ void sdf_decode(unsigned char mask, unsigned char draw_loadin)
 
         // Check the type of file to decompress, then hand off to a subroutine...
         lastoneworked = TRUE;
-        if(*(index+4) & mask)
+        if(*(index+SDF_INDEX_FLAGS) & mask)
         {
             sdf_get_filename(i, filename, &filetype);
             switch(filetype)

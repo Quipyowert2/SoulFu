@@ -1323,7 +1323,7 @@ void ddd_decode_base_model(unsigned char** olddata_spot, unsigned char** newdata
             }
         }
         global_base_old_joint_start = olddata;
-        global_base_data_size = ((unsigned int) tempdata)-((unsigned int) subbuffer);
+        global_base_data_size = (size_t)(tempdata - subbuffer);
     }
 
 
@@ -1784,8 +1784,8 @@ signed char decode_ddd(unsigned char* index, unsigned char* filename)
 
 
     // Find the location of the file data, and its size...
-    data = (unsigned char*) sdf_read_unsigned_int(index);
-    size = sdf_read_unsigned_int(index+4) & 0x00FFFFFF;
+    data = (unsigned char*) sdf_read_unsigned_long_long(index);
+    size = sdf_read_unsigned_int(index+SDF_INDEX_FLAGS) & 0x00FFFFFF;
     old_data_start = data;
 //global_ddd_file_start = data;
 //global_rdy_file_start = NULL;
