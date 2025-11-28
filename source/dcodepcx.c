@@ -123,7 +123,7 @@ signed char decode_pcx(unsigned char* index, unsigned char* filename)
         sdf_write_unsigned_int(index+SDF_INDEX_FLAGS, newsize);
         *(index+SDF_INDEX_FLAGS) = SDF_FILE_IS_RGB;
         repeat(j, 8) { index[j+SDF_INDEX_FILENAME] = 0; }
-        memcpy(index+SDF_INDEX_FLAGS, filename, strlen(filename));
+        memcpy(index+SDF_INDEX_FILENAME, filename, strlen(filename));
 
 
         // Write the texture info and file dimensions to the first 10 bytes
