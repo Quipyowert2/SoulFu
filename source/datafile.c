@@ -44,6 +44,9 @@
 //  **  sdf_find_index_by_data  - Looks for a file index, given a pointer to the file's data start...
 
 //-----------------------------------------------------------------------------------------------
+#include "soulfu.h"
+#include "logfile.h"
+#include "common.h"
 #define SDF_INSTRUMENT      '-' // .OGG files prefixed with this are treated as instruments
 #define SDF_NO_ECHO         '=' // .OGG files prefixed with this are not given an echo
 #define SDF_ECHO_LOOP       '+' // .OGG files prefixed with this are echoed for loop playback

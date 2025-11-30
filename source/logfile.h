@@ -1,3 +1,4 @@
+#include <stdio.h>
 extern FILE* logfile;
 
 extern int log_error_count;

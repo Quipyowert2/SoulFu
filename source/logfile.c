@@ -22,6 +22,8 @@
 //      close_logfile           - Closes the logfile, automatically called via atexit()
 //      open_logfile            - Opens the logfile
 
+#include <stdio.h>
+#include "logfile.h"
 FILE* logfile = NULL;
 int log_error_count;
 

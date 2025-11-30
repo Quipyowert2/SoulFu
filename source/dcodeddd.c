@@ -20,6 +20,10 @@
 // <ZZ> This file contains functions to convert DDD files to RDY
 //      decode_ddd              - The main function to do a DDD conversion
 
+#include "soulfu.h"
+#include "datafile.h"
+#include "common.h"
+#include "logfile.h"
 #define NO_LINE_FLAG  64
 
 //-----------------------------------------------------------------------------------------------
