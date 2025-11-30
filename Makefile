@@ -14,6 +14,10 @@ release: all
 release: FLAGS += -DSDF_PATH="\"/usr/share/soulfu/datafile.sdf\""
 .PHONY: release
 
+check:
+	$(MAKE) -C tests check
+.PHONY: check
+
 all: $(TARGET) data
 .PHONY: all
 
