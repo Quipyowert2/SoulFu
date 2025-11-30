@@ -2,7 +2,7 @@ CC ?= gcc
 PKG ?= pkg-config
 CFLAGS = -I../source $(shell $(PKG) --cflags check) -Wall -Wextra -g
 LDFLAGS = $(shell $(PKG) --libs check) -lm
-SRCS = test_hello.c
+SRCS = test_hello.c test_decode_ddd.c ../source/dcodeddd.c
 OBJS = $(SRCS:.c=.o)
 TARGET = test_runner
 
