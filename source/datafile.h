@@ -31,69 +31,15 @@
 
 #define TEXT_SIZE 131072
 
-extern unsigned char* sdf_index;
-
-unsigned char* sdf_index;       // The datafile index after it has been loaded into memory
-extern char* sdf_read_file;
-
-unsigned char* sdf_index;       // The datafile index after it has been loaded into memory
-char* sdf_read_file = NULL;     // A pointer to the current read position for sdf_open
-extern int sdf_read_first_line;
-
-unsigned char* sdf_index;       // The datafile index after it has been loaded into memory
-char* sdf_read_file = NULL;     // A pointer to the current read position for sdf_open
-int sdf_read_first_line;        // FALSE until sdf_read_line has been called...
-extern int sdf_read_line_number;
-
-unsigned char* sdf_index;       // The datafile index after it has been loaded into memory
-char* sdf_read_file = NULL;     // A pointer to the current read position for sdf_open
-int sdf_read_first_line;        // FALSE until sdf_read_line has been called...
-int sdf_read_line_number = 0;   // The current line number
-extern int sdf_read_remaining;
-
-unsigned char* sdf_index;       // The datafile index after it has been loaded into memory
-char* sdf_read_file = NULL;     // A pointer to the current read position for sdf_open
-int sdf_read_first_line;        // FALSE until sdf_read_line has been called...
-int sdf_read_line_number = 0;   // The current line number
-int sdf_read_remaining;         // The number of bytes left to read
-extern int sdf_is_loaded;
-
-unsigned char* sdf_index;       // The datafile index after it has been loaded into memory
-char* sdf_read_file = NULL;     // A pointer to the current read position for sdf_open
-int sdf_read_first_line;        // FALSE until sdf_read_line has been called...
-int sdf_read_line_number = 0;   // The current line number
-int sdf_read_remaining;         // The number of bytes left to read
-int sdf_is_loaded = FALSE;      // Did we load the datafile yet?
-extern int sdf_num_files;
-
-unsigned char* sdf_index;       // The datafile index after it has been loaded into memory
-char* sdf_read_file = NULL;     // A pointer to the current read position for sdf_open
-int sdf_read_first_line;        // FALSE until sdf_read_line has been called...
-int sdf_read_line_number = 0;   // The current line number
-int sdf_read_remaining;         // The number of bytes left to read
-int sdf_is_loaded = FALSE;      // Did we load the datafile yet?
-int sdf_num_files = 0;          // The number of files in the datafile after it has been loaded
-extern int sdf_extra_files;
-
-unsigned char* sdf_index;       // The datafile index after it has been loaded into memory
-char* sdf_read_file = NULL;     // A pointer to the current read position for sdf_open
-int sdf_read_first_line;        // FALSE until sdf_read_line has been called...
-int sdf_read_line_number = 0;   // The current line number
-int sdf_read_remaining;         // The number of bytes left to read
-int sdf_is_loaded = FALSE;      // Did we load the datafile yet?
-int sdf_num_files = 0;          // The number of files in the datafile after it has been loaded
-int sdf_extra_files = 0;        // The number of files we can still add
-extern int sdf_can_save;
-
-unsigned char* sdf_index;       // The datafile index after it has been loaded into memory
-char* sdf_read_file = NULL;     // A pointer to the current read position for sdf_open
-int sdf_read_first_line;        // FALSE until sdf_read_line has been called...
-int sdf_read_line_number = 0;   // The current line number
-int sdf_read_remaining;         // The number of bytes left to read
-int sdf_is_loaded = FALSE;      // Did we load the datafile yet?
-int sdf_num_files = 0;          // The number of files in the datafile after it has been loaded
-int sdf_extra_files = 0;        // The number of files we can still add
-int sdf_can_save = FALSE;       // Has the datafile been decompressed?
+extern unsigned char* sdf_index;// The datafile index after it has been loaded into memory
+extern char* sdf_read_file;     // A pointer to the current read position for sdf_open
+extern int sdf_read_first_line; // FALSE until sdf_read_line has been called...
+extern int sdf_read_line_number;// The current line number
+extern int sdf_read_remaining;  // The number of bytes left to read
+extern int sdf_is_loaded;       // Did we load the datafile yet?
+extern int sdf_num_files;       // The number of files in the datafile after it has been loaded
+extern int sdf_extra_files;     // The number of files we can still add
+extern int sdf_can_save;        // Has the datafile been decompressed?
 extern char sdf_extension[16][4];
 
 extern int sdf_dev_size[16];
