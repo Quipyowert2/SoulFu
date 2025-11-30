@@ -16,6 +16,36 @@ unsigned char *sdf_index = fake_index;
 int sdf_num_files = 1;
 int sdf_extra_files = 1;
 
+#define X 0
+#define Y 0
+#define Z 0
+
+// Copied from common.c
+//-----------------------------------------------------------------------------------------------
+void cross_product(float* A_xyz, float* B_xyz, float* C_xyz)
+{
+    // <ZZ> This function crosses two vectors, A and B, and gives the result in C.  C should be
+    //      a different location than either A or B...
+    C_xyz[X] = (A_xyz[Y]*B_xyz[Z]) - (A_xyz[Z]*B_xyz[Y]);
+    C_xyz[Y] = (A_xyz[Z]*B_xyz[X]) - (A_xyz[X]*B_xyz[Z]);
+    C_xyz[Z] = (A_xyz[X]*B_xyz[Y]) - (A_xyz[Y]*B_xyz[X]);
+// !!!BAD!!!
+// !!!BAD!!!  Should macroize...
+// !!!BAD!!!
+}
+
+//-----------------------------------------------------------------------------------------------
+float vector_length(float* A_xyz)
+{
+    // <ZZ> This function returns the length of a vector.
+    return ((float) sqrt(A_xyz[X]*A_xyz[X] + A_xyz[Y]*A_xyz[Y] + A_xyz[Z]*A_xyz[Z]));
+// !!!BAD!!!
+// !!!BAD!!!  Should macroize...
+// !!!BAD!!!
+}
+
+// End of common.c functions
+
 /* Helpers used by dcodeddd.c (signatures match what's expected there) */
 unsigned int sdf_read_unsigned_int(unsigned char *p) {
     uint32_t v;

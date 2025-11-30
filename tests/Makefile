@@ -1,10 +1,7 @@
 CC ?= gcc
 PKG ?= pkg-config
 CFLAGS = -I../source $(shell $(PKG) --cflags check) -Wall -Wextra -g
-LDFLAGS = $(shell $(PKG) --libs check) -lm
-SRCS = test_hello.c test_decode_ddd.c ../source/dcodeddd.c
-OBJS = $(SRCS:.c=.o)
-TARGET = test_runner
+LDFLAGS = $(shell $(PKG) --libs check) -lm -lGL -lSDL2 -lSDL2_net -logg -lvorbis -ljpeg
 
 # propagate top-level FLAGS if set (e.g. -m32)
 ifdef FLAGS
@@ -12,18 +9,26 @@ CFLAGS += $(FLAGS)
 LDFLAGS += $(FLAGS)
 endif
 
-all: $(TARGET)
+# list of tests
+TESTS = test_hello test_decode_ddd
 
-$(TARGET): $(OBJS)
-	$(CC) $(CFLAGS) -o $@ $(OBJS) $(LDFLAGS)
+# per-test source lists
+test_hello_SRCS = test_hello.c
+test_decode_ddd_SRCS = test_decode_ddd.c ../source/dcodeddd.c
 
-%.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
+all: $(TESTS)
+
+# generic rule to build each test from its SRCS variable
+$(TESTS):
+	@echo "Building $@"
+	$(CC) $(CFLAGS) -o $@ $($(subst -,_,$@)_SRCS) $(LDFLAGS)
 
 check: all
-	./$(TARGET)
+	@echo "Running tests..."
+	./test_hello
+	./test_decode_ddd
 
 clean:
-	rm -f $(OBJS) $(TARGET)
+	rm -f $(TESTS) *.o
 
-.PHONY: all check clean
+.PHONY: all check clean $(TESTS)
