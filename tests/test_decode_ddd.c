@@ -61,6 +61,11 @@ unsigned char *sdf_find_filetype(const char *name, int t) { return NULL; }
 unsigned char *sdf_get_new_index(void) { return fake_index; }
 void sdf_write_unsigned_int(unsigned char *p, unsigned int v) { memcpy(p, &v, sizeof(v)); }
 
+// stub
+unsigned char render_pregenerate_normals(unsigned char* data, unsigned short frame, unsigned char detail_level) { return 0; }
+
+signed char sdf_get_filename(int num, char* filename, unsigned char* filetype) { return 0; }
+
 /* minimal log_message so linking succeeds */
 void log_message(const char *fmt, ...) { }
 
