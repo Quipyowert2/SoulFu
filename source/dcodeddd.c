@@ -1666,7 +1666,7 @@ void ddd_decode_bone_frame(unsigned char** olddata_spot, unsigned char** newdata
     num_bone = *((unsigned short*) base_model_start);  base_model_start+=2;
 
 
-    bone_data = newdata_start + 6 + (ACTION_MAX<<1) + (MAX_DDD_SHADOW_TEXTURE) + (base_model*40) + 16;
+    bone_data = newdata_start + 6 + (ACTION_MAX<<1) + (MAX_DDD_SHADOW_TEXTURE) + (base_model*40) + 32;
     bone_data = (*((uint64_t*) bone_data)) + newdata_start;
 
 
