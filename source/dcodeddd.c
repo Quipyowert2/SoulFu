@@ -2062,10 +2062,11 @@ void ddd_magic_update_thing(unsigned char mask)
 
                 // Figure out the starting normals
                 num_base_model = start_data[3];
+                num_bone_frame = *((unsigned short*) (start_data+4));
                 repeat(detail_level, DETAIL_LEVEL_MAX)
                 {
                     // Assume that the first several frames are used for boning models...
-                    repeat(frame, num_base_model)
+                    repeat(frame, num_bone_frame)
                     {
                         render_pregenerate_normals(start_data, frame, detail_level);
                     }
