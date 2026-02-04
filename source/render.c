@@ -2015,6 +2015,9 @@ unsigned char render_pregenerate_normals(unsigned char* data, unsigned short fra
     texture_data = *((unsigned char**) data); data+=8;
     bone_data_start = *((unsigned char**) data);
 
+    // Validate pointers before dereferencing
+    if(!base_model_data || !frame_data || !texture_data)
+        return FALSE;
 
     num_vertex = *((unsigned short*) base_model_data);
     num_joint = *((unsigned short*) (base_model_data+4));
@@ -2078,6 +2081,9 @@ unsigned char render_pregenerate_normals(unsigned char* data, unsigned short fra
                     if(k > 1)
                     {
                         // We have a triangle...  Calculate its normal, then accumulate into each vertex...
+                        // Validate vertex indices are within bounds
+                        if(vertex[0] >= num_vertex || vertex[1] >= num_vertex || vertex[2] >= num_vertex)
+                            break;
                         start_xyz[X] = *((float*) (vertex_data_start+(vertex[0]<<6)));
                         start_xyz[Y] = *((float*) (vertex_data_start+4+(vertex[0]<<6)));
                         start_xyz[Z] = *((float*) (vertex_data_start+8+(vertex[0]<<6)));
@@ -2139,6 +2145,9 @@ unsigned char render_pregenerate_normals(unsigned char* data, unsigned short fra
                     if(k > 1)
                     {
                         // We have a triangle...  Calculate its normal, then accumulate into each vertex...
+                        // Validate vertex indices are within bounds
+                        if(vertex[0] >= num_vertex || vertex[1] >= num_vertex || vertex[2] >= num_vertex)
+                            break;
                         start_xyz[X] = *((float*) (vertex_data_start+(vertex[0]<<6)));
                         start_xyz[Y] = *((float*) (vertex_data_start+4+(vertex[0]<<6)));
                         start_xyz[Z] = *((float*) (vertex_data_start+8+(vertex[0]<<6)));
