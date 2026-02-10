@@ -1028,7 +1028,7 @@ signed char src_define_setup(void)
     if(sdf_open("DEFINE.TXT"))
     {
         log_message("INFO:   Setting up the global #defines...");
-        while(sdf_read_line())
+        while(sdf_read_remaining > 0 && sdf_read_line())
         {
             // Count the indentation (by 2's), and skip over any whitespace...
             indent = count_indentation(sdf_read_file);
