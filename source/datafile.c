@@ -253,7 +253,7 @@ signed char sdf_get_filename(int num, char* filename, unsigned char* filetype)
         }
         if(filetype != NULL)
         {
-            *filetype = (*(index+4))&15;
+            *filetype = index[SDF_INDEX_FLAGS] & 15;
         }
         return TRUE;
     }
@@ -315,9 +315,9 @@ void sdf_flag_clear(unsigned char flag)
     flag = ~flag;
     repeat(i, sdf_num_files)
     {
-        index = sdf_index + (i<<4);
+        index = sdf_index + (i*20);
 
-        *(index+4) &= flag;
+        index[SDF_INDEX_FLAGS] &= flag;
     }
 }
 
@@ -1782,8 +1782,8 @@ signed char sdf_insert_data(unsigned char* file_pos, unsigned char* data_to_add,
     repeat(i, sdf_num_files)
     {
         file_start = sdf_read_unsigned_int(index);
-        file_size  = sdf_read_unsigned_int(index+4)&0x00FFFFFF;
-        file_type = (*(index+4));
+        file_size  = sdf_read_unsigned_int(index+SDF_INDEX_FLAGS)&0x00FFFFFF;
+        file_type = index[SDF_INDEX_FLAGS];
         if((file_type&15) == SDF_FILE_IS_SRC || (file_type&15) == SDF_FILE_IS_TXT)
         {
             // Don't allow last 0 to be removed...
@@ -1835,8 +1835,8 @@ signed char sdf_insert_data(unsigned char* file_pos, unsigned char* data_to_add,
 
                 // Then write down how big the file is, so we don't forget...
                 if(file_size < 0) file_size = 0;
-                sdf_write_unsigned_int(index+4, file_size);
-                *(index+4) = file_type | SDF_FLAG_WAS_UPDATED;
+                sdf_write_unsigned_int(index+SDF_INDEX_FLAGS, file_size);
+                index[SDF_INDEX_FLAGS] = file_type | SDF_FLAG_WAS_UPDATED;
                 return TRUE;
             }
             else
@@ -1888,8 +1888,8 @@ signed char sdf_insert_data(unsigned char* file_pos, unsigned char* data_to_add,
 
                     // Then write down how big the file is, so we don't forget...
                     file_size+=bytes_to_add;
-                    sdf_write_unsigned_int(index+4, file_size);
-                    *(index+4) = file_type | SDF_FLAG_WAS_UPDATED;
+                    sdf_write_unsigned_int(index+SDF_INDEX_FLAGS, file_size);
+                    index[SDF_INDEX_FLAGS] = file_type | SDF_FLAG_WAS_UPDATED;
                     return TRUE;
                 }
                 return FALSE;
@@ -1914,7 +1914,7 @@ void sdf_flag_set(unsigned char *filename, unsigned char flag)
     file_index = sdf_find_index(filename);
     if(file_index)
     {
-        *(file_index+4) |= flag;
+        file_index[SDF_INDEX_FLAGS] |= flag;
     }
 }
 
@@ -2076,14 +2076,14 @@ void sdf_reorganize_index(void)
         //if the index stack is now packed, we are done
         if(j==i) return;
 
-        index_bot = sdf_index + (i<<4);
-        index_top = sdf_index + (j<<4);
+        index_bot = sdf_index + (i*20);
+        index_top = sdf_index + (j*20);
 
         sdf_get_filename(i, filename, &filetype);
         if((filetype&15) == SDF_FILE_IS_UNUSED)
         {
           //copy the non-trivial
-          memcpy(index_bot, index_top, 16);
+          memcpy(index_bot, index_top, 20);
 
           sdf_num_files--;
           sdf_extra_files++;
@@ -2102,11 +2102,11 @@ int sdf_find_index_by_data(unsigned char* file_start)
 
     repeat(i, sdf_num_files)
     {
-        index = sdf_index + (i<<4);
+        index = sdf_index + (i*20);
 
-        if(SDF_FILE_IS_UNUSED != (*(index+4)&15))
+        if(SDF_FILE_IS_UNUSED != (index[SDF_INDEX_FLAGS]&15))
         {
-            index = (unsigned char*) sdf_read_unsigned_int(index);
+            index = (unsigned char*) sdf_read_unsigned_long_long(index);
             if(index == file_start)
             {
                 return i;
